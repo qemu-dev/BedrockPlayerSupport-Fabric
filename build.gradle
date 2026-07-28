@@ -1,0 +1,79 @@
+plugins {
+    id "net.fabricmc.fabric-loom" version "${loom_version}"
+    id "maven-publish"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = "OpenCollab"
+        url = "https://repo.opencollab.dev/main/"
+    }
+    maven {
+        name = "William278"
+        url = "https://repo.william278.net/releases/"
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    compileOnly "org.geysermc.geyser:api:${project.geyser_api_version}"
+
+    def localHuskHomesFabric = fileTree("../HuskHomes-master/fabric/26.1.2/build/libs") {
+        include "HuskHomes-Fabric-*-dev-shadow.jar"
+    }
+    def localHuskHomesCommon = fileTree("../HuskHomes-master/target") {
+        include "HuskHomes-Common-*.jar"
+        exclude "*-sources.jar", "*-javadoc.jar"
+    }
+    if (!localHuskHomesFabric.isEmpty() && !localHuskHomesCommon.isEmpty()) {
+        compileOnly localHuskHomesFabric
+        compileOnly localHuskHomesCommon
+    } else {
+        compileOnly "net.william278.huskhomes:huskhomes-fabric:${project.huskhomes_fabric_version}"
+        compileOnly "net.william278.huskhomes:huskhomes-common:${project.huskhomes_common_version}"
+    }
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = "UTF-8"
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+publishing {
+    publications {
+        create("mavenJava", MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+}

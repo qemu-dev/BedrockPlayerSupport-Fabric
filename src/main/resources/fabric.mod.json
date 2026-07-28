@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "bedrockplayersupport",
+  "version": "${version}",
+  "name": "BedrockPlayerSupport Fabric",
+  "description": "Server-side Geyser forms and Bedrock-friendly utilities for Fabric servers.",
+  "authors": [
+    "DongShaoNB",
+    "Fabric port"
+  ],
+  "contact": {
+    "sources": "https://github.com/DongShaoNB/BedrockPlayerSupport"
+  },
+  "license": "GPL-3.0-or-later",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "cc.dsnb.bedrockplayersupport.fabric.BedrockPlayerSupport"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "fabric-api": "*",
+    "minecraft": "26.1.2",
+    "java": ">=25"
+  },
+  "suggests": {
+    "floodgate": "*",
+    "floodgate-fabric": "*",
+    "geyser-fabric": "*",
+    "huskhomes": ">=4.11"
+  }
+}
